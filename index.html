@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <!-- =========================================================
+       Noor e Mustafa Quran Academy — Single-page website
+       Stack: HTML5 + Tailwind CSS (CDN) + a little vanilla JS
+       Images: logo.png (academy logo, unchanged), favicon.png, hero.jpg (academy poster)
+               images/*.jpg (free photos from Unsplash, Unsplash License)
+       ========================================================= -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E5FAF" />
+
+  <!-- ===== SEO ===== -->
+  <title>Noor e Mustafa Quran Academy | Online Quran Classes for Kids</title>
+  <meta name="description" content="Noor e Mustafa Quran Academy offers live online Quran classes for kids in the UK, USA and Canada with Hafiz Noor ur Rahman. Noorani Qaida, Nazra Quran and Tajweed with flexible timings in your time zone." />
+  <meta name="keywords" content="online Quran classes for kids, learn Quran online UK USA Canada, Noorani Qaida online, Tajweed classes online" />
+  <meta name="author" content="Noor e Mustafa Quran Academy" />
+
+  <!-- ===== Open Graph (social sharing) =====
+       Tip: once the site is live, replace og:image with a full URL,
+       e.g. https://your-domain.com/hero.jpg, and add og:url. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Noor e Mustafa Quran Academy | Online Quran Classes for Kids" />
+  <meta property="og:description" content="Live online Quran classes for kids in the UK, USA & Canada. Noorani Qaida, Nazra Quran and Tajweed with flexible timings." />
+  <meta property="og:image" content="hero.jpg" />
+  <meta property="og:site_name" content="Noor e Mustafa Quran Academy" />
+
+  <!-- ===== Favicon ===== -->
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
+
+  <!-- ===== Google Fonts: Poppins for all text (Amiri only for the Arabic verses) ===== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ===== Tailwind CSS (CDN) ===== -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Brand colours and fonts — edit here to restyle the whole site
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:   '#1E5FAF', // royal blue
+            secondary: '#4FA3E0', // light sky blue
+            accent:    '#F7A21B', // saffron orange
+            dark:      '#0F2A4A', // navy text
+            light:     '#F5F9FD', // soft background
+            whatsapp:  '#25D366'  // WhatsApp green
+          },
+          fontFamily: {
+            sans:    ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            arabic:  ['Amiri', 'serif']
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(15, 42, 74, 0.18)',
+            lift: '0 24px 48px -18px rgba(15, 42, 74, 0.30)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- ===== Small custom styles (things Tailwind can't do inline) ===== -->
+  <style>
+    /* Offset anchor jumps so headings are not hidden behind the sticky navbar */
+    html { scroll-padding-top: 7.25rem; }
+
+    /* Navbar links: animated underline, and the "active section" state */
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ""; position: absolute; left: 50%; right: 50%; bottom: -6px; height: 2px;
+      border-radius: 2px; background: #F7A21B; transition: left .25s ease, right .25s ease;
+    }
+    .nav-link:hover::after, .nav-link.is-active::after { left: 0; right: 0; }
+    .nav-link.is-active { color: #1E5FAF; }
+
+    /* Mobile menu slide-down */
+    #mobile-menu { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    #mobile-menu.is-open { grid-template-rows: 1fr; }
+    #mobile-menu > div { overflow: hidden; }
+
+    /* Fade-in-on-scroll animation (toggled by IntersectionObserver below) */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* Respect users who prefer less motion */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .animate-ping { animation: none; }
+      #mobile-menu { transition: none; }
+    }
+  </style>
+
+  <!-- If JavaScript is off, show all content instead of leaving it invisible -->
+  <noscript><style>.reveal { opacity: 1; transform: none; }</style></noscript>
+</head>
+
+<body class="bg-white font-sans text-dark antialiased">
+
+  <!-- =========================================================
+       Shared SVG definitions: Islamic geometric pattern + icons
+       (icons are reused with <use href="#i-..."/>)
+       ========================================================= -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="islamic-pattern" width="80" height="80" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="20" y="20" width="40" height="40" />
+          <rect x="20" y="20" width="40" height="40" transform="rotate(45 40 40)" />
+          <circle cx="40" cy="40" r="9" />
+          <path d="M0 0 L17 17 M80 0 L63 17 M0 80 L17 63 M80 80 L63 63" />
+          <path d="M40 0 V11 M40 69 V80 M0 40 H11 M69 40 H80" />
+        </g>
+      </pattern>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linejoin="round" d="M3.5 6.5L12 13l8.5-6.5"/></g></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+      <symbol id="i-quote" viewBox="0 0 24 24"><path fill="currentColor" d="M9.5 6C6 7.2 4 10 4 13.5V18h6v-6H7c.2-2 1.4-3.5 3.3-4.3zM19.5 6C16 7.2 14 10 14 13.5V18h6v-6h-3c.2-2 1.4-3.5 3.3-4.3z"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path fill="currentColor" d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4.4 0-8 2.5-8 5.5V21h16v-1.5c0-3-3.6-5.5-8-5.5z"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Skip link for keyboard / screen-reader users -->
+  <a href="#home" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow-soft">Skip to content</a>
+
+  <!-- =========================================================
+       0. TOP INFO BAR (tablet and up; scrolls away)
+       ========================================================= -->
+  <div class="hidden bg-dark text-white/85 md:block">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-2 text-xs sm:px-6 lg:px-8">
+      <ul class="flex items-center gap-6">
+        <li>
+          <a href="https://wa.me/923255399171" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition hover:text-accent">
+            <svg class="h-4 w-4 text-whatsapp" aria-hidden="true"><use href="#i-whatsapp"/></svg>+92 325 5399171
+          </a>
+        </li>
+        <li>
+          <a href="mailto:noorurrahman22@gmail.com" class="inline-flex items-center gap-2 transition hover:text-accent">
+            <svg class="h-4 w-4 text-accent" aria-hidden="true"><use href="#i-mail"/></svg>noorurrahman22@gmail.com
+          </a>
+        </li>
+        <li class="hidden items-center gap-2 lg:inline-flex">
+          <svg class="h-4 w-4 text-accent" aria-hidden="true"><use href="#i-clock"/></svg>Flexible timings for UK, USA &amp; Canada
+        </li>
+      </ul>
+      <a href="https://www.facebook.com/NoorEMustafaQuranAcademy" target="_blank" rel="noopener" class="inline-flex items-center gap-2 transition hover:text-accent">
+        <svg class="h-4 w-4" aria-hidden="true"><use href="#i-facebook"/></svg>Follow us on Facebook
+      </a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. NAVBAR (sticky)
+       ========================================================= -->
+  <header id="navbar" class="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur transition-shadow duration-300">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href="#home" class="flex shrink-0 items-center" aria-label="Noor e Mustafa Quran Academy, home">
+        <img src="logo.png" alt="Noor e Mustafa Quran Academy logo" class="h-[84px] w-auto lg:h-[96px]" width="578" height="604" />
+      </a>
+
+      <!-- Desktop links -->
+      <ul class="hidden items-center gap-6 text-[0.9375rem] font-medium text-dark/80 lg:flex xl:gap-8">
+        <li><a href="#home" class="nav-link transition hover:text-primary" data-nav>Home</a></li>
+        <li><a href="#about" class="nav-link transition hover:text-primary" data-nav>About</a></li>
+        <li><a href="#courses" class="nav-link transition hover:text-primary" data-nav>Courses</a></li>
+        <li><a href="#why-us" class="nav-link transition hover:text-primary" data-nav>Why Us</a></li>
+        <li><a href="#testimonials" class="nav-link transition hover:text-primary" data-nav>Reviews</a></li>
+        <li><a href="#contact" class="nav-link transition hover:text-primary" data-nav>Contact</a></li>
+      </ul>
+
+      <div class="flex items-center gap-3">
+        <!-- Phone (desktop) -->
+        <a href="https://wa.me/923255399171" target="_blank" rel="noopener" class="hidden items-center gap-3 xl:flex">
+          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-whatsapp/15 text-[#128C7E]">
+            <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          </span>
+          <span class="leading-tight">
+            <span class="block text-[0.7rem] font-medium uppercase tracking-wider text-dark/50">Call / WhatsApp</span>
+            <span class="block text-sm font-semibold text-dark">+92 325 5399171</span>
+          </span>
+        </a>
+
+        <!-- Main call to action -->
+        <a href="https://wa.me/923255399171?text=Assalamu%20Alaikum%2C%20I%20would%20like%20to%20book%20a%20Quran%20class%20for%20my%20child."
+           target="_blank" rel="noopener"
+           class="hidden items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-dark hover:shadow-lift sm:inline-flex">
+          Book a Class
+          <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg>
+        </a>
+
+        <!-- Hamburger button (mobile / tablet) -->
+        <button id="menu-btn" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 text-dark transition hover:border-primary hover:text-primary lg:hidden"
+                aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+          <svg id="icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+          <svg id="icon-close" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile menu (slides down) -->
+    <div id="mobile-menu" class="bg-white lg:hidden" aria-hidden="true">
+      <div class="border-t border-slate-100">
+        <ul class="mx-auto max-w-7xl space-y-1 px-4 py-4 text-base font-medium sm:px-6">
+          <li><a href="#home" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">Home <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#about" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">About <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#courses" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">Courses <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#why-us" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">Why Us <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#how-it-works" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">How It Works <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#testimonials" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">Reviews <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#contact" class="flex items-center justify-between rounded-xl px-4 py-3 hover:bg-light hover:text-primary">Contact <svg class="h-4 w-4 text-dark/30" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+        </ul>
+        <div class="mx-auto grid max-w-7xl gap-3 border-t border-slate-100 px-4 py-4 sm:grid-cols-2 sm:px-6">
+          <a href="https://wa.me/923255399171" target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-2 rounded-full bg-whatsapp px-5 py-3 font-semibold text-white shadow-soft">
+            <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg> +92 325 5399171
+          </a>
+          <a href="https://wa.me/923255399171?text=Assalamu%20Alaikum%2C%20I%20would%20like%20to%20book%20a%20Quran%20class%20for%20my%20child."
+             target="_blank" rel="noopener"
+             class="flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white shadow-soft">
+            Book a Class
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         2. HERO
+         ========================================================= -->
+    <section id="home" class="relative overflow-hidden bg-light">
+      <svg class="pointer-events-none absolute inset-0 h-full w-full text-primary opacity-[0.06]" aria-hidden="true">
+        <rect width="100%" height="100%" fill="url(#islamic-pattern)" />
+      </svg>
+      <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-secondary/20 blur-3xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl" aria-hidden="true"></div>
+
+      <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 md:pt-20 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pb-28 xl:grid-cols-[0.85fr_1.15fr]">
+        <!-- Text column -->
+        <div class="reveal text-center lg:text-left">
+          <p class="font-arabic text-xl text-primary sm:text-2xl" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+          <span class="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary shadow-soft">
+            <span class="h-2 w-2 rounded-full bg-accent"></span>
+            Online Quran Classes for Kids
+          </span>
+
+          <h1 class="mt-4 text-[1.75rem] font-semibold leading-[1.3] text-dark [text-wrap:balance] sm:text-[2.125rem] lg:text-[2.5rem]">
+            Learn Quran Online from the <span class="text-primary">Comfort</span> of Your Home
+          </h1>
+
+          <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-dark/70 [text-wrap:pretty] sm:text-lg lg:mx-0">
+            Live, one-to-one Quran classes on Microsoft Teams for kids in the UK, USA &amp; Canada, with flexible timings in your own time zone.
+          </p>
+
+          <!-- Buttons -->
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
+            <a href="https://wa.me/923255399171" target="_blank" rel="noopener"
+               class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 font-semibold text-dark shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift sm:w-auto">
+              <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              Chat on WhatsApp
+            </a>
+            <a href="#courses"
+               class="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary px-7 py-3 font-semibold text-primary transition hover:-translate-y-0.5 hover:bg-primary hover:text-white sm:w-auto">
+              View Courses
+              <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow"/></svg>
+            </a>
+          </div>
+
+          <!-- Badges -->
+          <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-medium text-dark/80 lg:justify-start">
+            <li class="inline-flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white"><svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-check"/></svg></span>Flexible Timings</li>
+            <li class="inline-flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white"><svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-check"/></svg></span>Kids Friendly</li>
+            <li class="inline-flex items-center gap-2"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-white"><svg class="h-3.5 w-3.5" aria-hidden="true"><use href="#i-check"/></svg></span>UK • USA • Canada</li>
+          </ul>
+        </div>
+
+        <!-- Image column -->
+        <div class="reveal relative mx-auto w-full max-w-2xl lg:max-w-none">
+          <div class="relative">
+            <div class="absolute -right-2 -top-2 h-full w-full rounded-[2rem] border-4 border-accent sm:-right-3 sm:-top-3" aria-hidden="true"></div>
+            <div class="relative overflow-hidden rounded-[2rem] border-4 border-primary bg-[#E3EFFA] shadow-lift">
+              <img src="hero.jpg" alt="Two children with headphones attending a live online Quran class on a laptop"
+                   class="h-auto w-full" width="928" height="503" fetchpriority="high" />
+            </div>
+          </div>
+          <div class="relative mx-auto mt-5 flex w-fit items-center gap-3 whitespace-nowrap rounded-2xl bg-white px-5 py-3 shadow-lift xl:absolute xl:-bottom-6 xl:left-6 xl:mx-0 xl:mt-0">
+            <span class="relative flex h-3 w-3">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-75"></span>
+              <span class="relative inline-flex h-3 w-3 rounded-full bg-whatsapp"></span>
+            </span>
+            <span class="text-sm font-semibold">Live classes on Microsoft Teams</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights strip (overlaps the hero edge) -->
+    <section aria-label="Highlights" class="relative z-10 -mt-10 px-4 sm:px-6 lg:px-8">
+      <ul class="reveal mx-auto grid max-w-6xl grid-cols-2 divide-slate-100 overflow-hidden rounded-2xl bg-white shadow-lift lg:grid-cols-4 lg:divide-x">
+        <li class="flex flex-col items-start gap-2 border-b border-r border-slate-100 p-4 sm:flex-row sm:items-center sm:gap-3 sm:p-6 lg:border-0">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path stroke-linejoin="round" d="M16 10l5-3v10l-5-3z"/></svg>
+          </span>
+          <span><span class="block font-semibold leading-tight">Live 1-to-1</span><span class="text-xs text-dark/60 sm:text-sm">On Microsoft Teams</span></span>
+        </li>
+        <li class="flex flex-col items-start gap-2 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:gap-3 sm:p-6 lg:border-0">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <svg class="h-6 w-6" aria-hidden="true"><use href="#i-clock"/></svg>
+          </span>
+          <span><span class="block font-semibold leading-tight">Flexible</span><span class="text-xs text-dark/60 sm:text-sm">Your time zone</span></span>
+        </li>
+        <li class="flex flex-col items-start gap-2 border-r border-slate-100 p-4 sm:flex-row sm:items-center sm:gap-3 sm:p-6 lg:border-0">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg>
+          </span>
+          <span><span class="block font-semibold leading-tight">3 Courses</span><span class="text-xs text-dark/60 sm:text-sm">Qaida to Tajweed</span></span>
+        </li>
+        <li class="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-3 sm:p-6">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+          </span>
+          <span><span class="block font-semibold leading-tight">From Home</span><span class="text-xs text-dark/60 sm:text-sm">Safe &amp; easy</span></span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- =========================================================
+         3. ABOUT
+         ========================================================= -->
+    <section id="about" class="py-16 md:py-24">
+      <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
+        <!-- About image -->
+        <div class="reveal relative mx-auto w-full max-w-md lg:max-w-none">
+          <div class="absolute -bottom-3 -left-3 h-full w-full rounded-[2rem] bg-secondary/20 sm:-bottom-5 sm:-left-5" aria-hidden="true"></div>
+          <img src="images/about.jpg" alt="A young girl with headphones taking an online class on a laptop at home" loading="lazy"
+               class="relative aspect-square w-full rounded-[2rem] object-cover shadow-lift" width="800" height="800" />
+          <div class="absolute -right-1 bottom-6 rounded-2xl bg-primary px-5 py-4 text-white shadow-lift sm:-right-6 sm:bottom-8 sm:px-6 sm:py-5">
+            <p class="font-arabic text-2xl leading-none" lang="ar" dir="rtl">اقْرَأْ</p>
+            <p class="mt-2 text-xs font-medium uppercase tracking-wider text-white/80">Read — Surah Al-Alaq</p>
+          </div>
+        </div>
+
+        <!-- Text -->
+        <div class="reveal">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">About Us</p>
+          <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem] text-dark">Bringing the Light of the Quran to Your Home</h2>
+          <span class="mt-4 block h-0.5 w-12 rounded bg-accent" aria-hidden="true"></span>
+          <p class="mt-4 leading-relaxed text-dark/70">
+            Noor e Mustafa Quran Academy is an online Quran academy based in Islamabad, Pakistan, teaching kids in the
+            UK, USA and Canada. All classes are 100% online, so your child can learn the Quran from the comfort and
+            safety of home, at a time that suits your family's time zone.
+          </p>
+          <p class="mt-4 leading-relaxed text-dark/70">
+            Classes are taught by <strong class="text-dark">Hafiz Noor ur Rahman</strong>, a professional Quran teacher,
+            who guides children step by step through Noorani Qaida, Nazra Quran and Tajweed.
+          </p>
+
+          <ul class="mt-6 grid gap-3 text-sm font-medium sm:grid-cols-2">
+            <li class="flex items-center gap-2"><svg class="h-5 w-5 text-primary" aria-hidden="true"><use href="#i-check"/></svg>Step-by-step lessons</li>
+            <li class="flex items-center gap-2"><svg class="h-5 w-5 text-primary" aria-hidden="true"><use href="#i-check"/></svg>Patient, gentle teaching</li>
+            <li class="flex items-center gap-2"><svg class="h-5 w-5 text-primary" aria-hidden="true"><use href="#i-check"/></svg>Classes in your time zone</li>
+            <li class="flex items-center gap-2"><svg class="h-5 w-5 text-primary" aria-hidden="true"><use href="#i-check"/></svg>Parents stay close by</li>
+          </ul>
+
+          <figure class="mt-7 rounded-2xl border-l-4 border-accent bg-light p-6 shadow-soft">
+            <p class="font-arabic text-2xl leading-loose text-primary" lang="ar" dir="rtl">خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ</p>
+            <blockquote class="mt-2 text-base font-medium italic text-dark">
+              “The best among you are those who learn the Quran and teach it.”
+            </blockquote>
+            <figcaption class="mt-2 text-sm font-medium text-dark/60">— Sahih al-Bukhari</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. COURSES
+         ========================================================= -->
+    <section id="courses" class="bg-light py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">Our Courses</p>
+          <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem] text-dark">Courses for Every Stage</h2>
+          <div class="mx-auto mt-4 flex items-center justify-center gap-2" aria-hidden="true"><span class="h-0.5 w-10 rounded bg-accent"></span><span class="h-2 w-2 rotate-45 bg-primary"></span><span class="h-0.5 w-10 rounded bg-accent"></span></div>
+          <p class="mt-3 text-dark/70">From the very first letters to beautiful recitation with Tajweed.</p>
+        </div>
+
+        <div class="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+          <!-- Course card: Noorani Qaida -->
+          <article class="reveal group flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+            <div class="relative overflow-hidden">
+              <img src="images/course-qaida.jpg" alt="A teacher pointing to the words as a young girl reads the Quran" loading="lazy"
+                   class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" width="800" height="500" />
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-primary shadow-soft">Beginner</span>
+            </div>
+            <div class="flex flex-1 flex-col p-7">
+              <h3 class="text-xl font-semibold text-dark">Noorani Qaida</h3>
+              <p class="mt-3 flex-1 leading-relaxed text-dark/70">
+                Learn the Arabic letters, their correct sounds and how they join together, step by step.
+                The perfect first step for young beginners.
+              </p>
+              <a href="https://wa.me/923255399171?text=Assalamu%20Alaikum%2C%20I%20would%20like%20to%20enroll%20my%20child%20in%20the%20Noorani%20Qaida%20course."
+                 target="_blank" rel="noopener"
+                 class="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-dark transition hover:shadow-lift">
+                <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg> Enroll on WhatsApp
+              </a>
+            </div>
+          </article>
+
+          <!-- Course card: Nazra Quran -->
+          <article class="reveal group flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
+            <div class="relative overflow-hidden">
+              <img src="images/course-nazra.jpg" alt="A boy reading the Quran on a wooden stand in a mosque" loading="lazy"
+                   class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" width="800" height="500" />
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-primary shadow-soft">Intermediate</span>
+            </div>
+            <div class="flex flex-1 flex-col p-7">
+              <h3 class="text-xl font-semibold text-dark">Nazra Quran</h3>
+              <p class="mt-3 flex-1 leading-relaxed text-dark/70">
+                Learn to read the Holy Quran fluently and correctly by looking at the text.
+                Regular guided practice builds confidence with every lesson.
+              </p>
+              <a href="https://wa.me/923255399171?text=Assalamu%20Alaikum%2C%20I%20would%20like%20to%20enroll%20my%20child%20in%20the%20Nazra%20Quran%20course."
+                 target="_blank" rel="noopener"
+                 class="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-dark transition hover:shadow-lift">
+                <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg> Enroll on WhatsApp
+              </a>
+            </div>
+          </article>
+
+          <!-- Course card: Tajweed -->
+          <article class="reveal group flex flex-col overflow-hidden rounded-2xl bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift md:col-span-2 lg:col-span-1">
+            <div class="relative overflow-hidden">
+              <img src="images/course-tajweed.jpg" alt="Close-up of the Arabic text of the Quran with prayer beads" loading="lazy"
+                   class="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105 md:aspect-[21/9] lg:aspect-[16/10]" width="800" height="500" />
+              <span class="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-primary shadow-soft">Advanced</span>
+            </div>
+            <div class="flex flex-1 flex-col p-7">
+              <h3 class="text-xl font-semibold text-dark">Tajweed Course</h3>
+              <p class="mt-3 flex-1 leading-relaxed text-dark/70">
+                Learn the rules of Tajweed to recite the Quran beautifully, with correct pronunciation
+                (Makharij) and proper rules of recitation.
+              </p>
+              <a href="https://wa.me/923255399171?text=Assalamu%20Alaikum%2C%20I%20would%20like%20to%20enroll%20my%20child%20in%20the%20Tajweed%20course."
+                 target="_blank" rel="noopener"
+                 class="mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-dark transition hover:shadow-lift">
+                <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg> Enroll on WhatsApp
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. WHY CHOOSE US
+         ========================================================= -->
+    <section id="why-us" class="py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">Why Choose Us</p>
+          <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem] text-dark">Learning Made Easy for Your Child</h2>
+          <div class="mx-auto mt-4 flex items-center justify-center gap-2" aria-hidden="true"><span class="h-0.5 w-10 rounded bg-accent"></span><span class="h-2 w-2 rotate-45 bg-primary"></span><span class="h-0.5 w-10 rounded bg-accent"></span></div>
+        </div>
+
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="reveal group rounded-2xl border border-slate-100 border-t-4 border-t-accent bg-white p-7 text-center shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent transition group-hover:bg-accent group-hover:text-white">
+              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="13" height="14" rx="2"/><path stroke-linejoin="round" d="M16 10l5-3v10l-5-3z"/></svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-dark">Live Online Classes</h3>
+            <p class="mt-2 text-sm leading-relaxed text-dark/70">Real-time lessons with the teacher on Microsoft Teams, so your child can listen, recite and be corrected live.</p>
+          </div>
+
+          <div class="reveal group rounded-2xl border border-slate-100 border-t-4 border-t-primary bg-white p-7 text-center shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+              <svg class="h-8 w-8" aria-hidden="true"><use href="#i-clock"/></svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-dark">Flexible Timings</h3>
+            <p class="mt-2 text-sm leading-relaxed text-dark/70">Class times are arranged in your own time zone, to fit around school and family life.</p>
+          </div>
+
+          <div class="reveal group rounded-2xl border border-slate-100 border-t-4 border-t-accent bg-white p-7 text-center shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent/15 text-accent transition group-hover:bg-accent group-hover:text-white">
+              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><circle cx="9" cy="10" r=".8" fill="currentColor"/><circle cx="15" cy="10" r=".8" fill="currentColor"/></svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-dark">Kids Friendly Teaching</h3>
+            <p class="mt-2 text-sm leading-relaxed text-dark/70">A patient, gentle and encouraging approach that helps children enjoy learning the Quran.</p>
+          </div>
+
+          <div class="reveal group rounded-2xl border border-slate-100 border-t-4 border-t-primary bg-white p-7 text-center shadow-soft transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lift">
+            <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
+              <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-dark">Learn from Home</h3>
+            <p class="mt-2 text-sm leading-relaxed text-dark/70">No travel needed. Your child learns safely from home while you stay close by.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. HOW IT WORKS
+         ========================================================= -->
+    <section id="how-it-works" class="relative overflow-hidden bg-gradient-to-r from-[#0F2A4A] via-[#132F55] to-[#1B4A86] py-16 text-white md:py-24">
+      <svg class="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.06]" aria-hidden="true">
+        <rect width="100%" height="100%" fill="url(#islamic-pattern)" />
+      </svg>
+      <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">How It Works</p>
+          <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem]">Start in 3 Simple Steps</h2>
+          <div class="mx-auto mt-4 flex items-center justify-center gap-2" aria-hidden="true"><span class="h-0.5 w-10 rounded bg-accent"></span><span class="h-2 w-2 rotate-45 bg-white"></span><span class="h-0.5 w-10 rounded bg-accent"></span></div>
+        </div>
+
+        <ol class="relative mt-14 grid gap-8 md:grid-cols-3">
+          <div class="pointer-events-none absolute left-[16%] right-[16%] top-16 hidden border-t-2 border-dashed border-white/30 md:block" aria-hidden="true"></div>
+
+          <li class="reveal relative rounded-2xl bg-white/10 p-8 text-center ring-1 ring-white/15 backdrop-blur">
+            <span class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent text-2xl font-bold text-dark ring-8 ring-[#16365F]">1</span>
+            <h3 class="mt-5 text-lg font-semibold">Contact Us on WhatsApp</h3>
+            <p class="mt-2 text-white/80">Send us a message and tell us about your child.</p>
+          </li>
+          <li class="reveal relative rounded-2xl bg-white/10 p-8 text-center ring-1 ring-white/15 backdrop-blur">
+            <span class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-2xl font-bold text-primary ring-8 ring-[#16365F]">2</span>
+            <h3 class="mt-5 text-lg font-semibold">Choose a Course and Time</h3>
+            <p class="mt-2 text-white/80">Pick the right course and a class time in your time zone.</p>
+          </li>
+          <li class="reveal relative rounded-2xl bg-white/10 p-8 text-center ring-1 ring-white/15 backdrop-blur">
+            <span class="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-2xl font-bold text-dark ring-8 ring-[#16365F]">3</span>
+            <h3 class="mt-5 text-lg font-semibold">Start Your Classes</h3>
+            <p class="mt-2 text-white/80">Join your live class on Microsoft Teams from home and begin learning.</p>
+          </li>
+        </ol>
+
+        <div class="reveal mt-12 text-center">
+          <a href="https://wa.me/923255399171" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-2 rounded-full bg-accent px-8 py-3.5 font-semibold text-dark shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
+            <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+            Get Started on WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. TESTIMONIALS (PLACEHOLDERS)
+         Replace each "[Parent review coming soon]" with a real
+         parent review (with their permission) when available.
+         To show a parent's photo, replace the avatar <span> with
+         <img src="images/parent-1.jpg" class="h-12 w-12 rounded-full object-cover" alt="...">
+         ========================================================= -->
+    <section id="testimonials" class="py-16 md:py-24">
+      <div class="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <!-- Section image -->
+        <div class="reveal relative mx-auto w-full max-w-[17rem] sm:max-w-sm lg:col-span-5 lg:max-w-none">
+          <div class="absolute -right-2 -top-2 h-full w-full rounded-[2rem] border-4 border-accent sm:-right-4 sm:-top-4" aria-hidden="true"></div>
+          <img src="images/testimonials.jpg" alt="A father and his daughter reading the Quran together" loading="lazy"
+               class="relative aspect-[4/5] w-full rounded-[2rem] object-cover shadow-lift" width="640" height="800" />
+          <div class="absolute -bottom-6 left-6 right-6 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-lift sm:left-8 sm:right-auto">
+            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+              <svg class="h-6 w-6" aria-hidden="true"><use href="#i-quote"/></svg>
+            </span>
+            <span class="text-sm font-semibold leading-snug">Trusted by families<br class="hidden sm:block"> learning together</span>
+          </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="lg:col-span-7">
+          <div class="reveal text-center lg:text-left">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">Testimonials</p>
+            <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem] text-dark">What Parents Say</h2>
+            <span class="mx-auto mt-4 block h-0.5 w-12 rounded bg-accent lg:mx-0" aria-hidden="true"></span>
+            <p class="mt-3 text-dark/70">Kind words from the families we teach.</p>
+          </div>
+
+          <div class="mt-10 grid gap-6 sm:grid-cols-2">
+            <figure class="reveal flex flex-col rounded-2xl border border-slate-100 bg-light p-7 shadow-soft">
+              <div class="flex gap-1 text-accent" aria-hidden="true"><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg></div>
+              <blockquote class="mt-4 flex-1 italic text-dark/60">[Parent review coming soon]</blockquote>
+              <figcaption class="mt-6 flex items-center gap-3">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><svg class="h-6 w-6" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <span><span class="block font-semibold text-dark">Parent name</span><span class="text-sm text-dark/60">United Kingdom</span></span>
+              </figcaption>
+            </figure>
+
+            <figure class="reveal flex flex-col rounded-2xl border border-slate-100 bg-light p-7 shadow-soft">
+              <div class="flex gap-1 text-accent" aria-hidden="true"><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg></div>
+              <blockquote class="mt-4 flex-1 italic text-dark/60">[Parent review coming soon]</blockquote>
+              <figcaption class="mt-6 flex items-center gap-3">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent"><svg class="h-6 w-6" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <span><span class="block font-semibold text-dark">Parent name</span><span class="text-sm text-dark/60">United States</span></span>
+              </figcaption>
+            </figure>
+
+            <figure class="reveal flex flex-col rounded-2xl border border-slate-100 bg-light p-7 shadow-soft sm:col-span-2">
+              <div class="flex gap-1 text-accent" aria-hidden="true"><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg><svg class="h-5 w-5"><use href="#i-star"/></svg></div>
+              <blockquote class="mt-4 flex-1 italic text-dark/60">[Parent review coming soon]</blockquote>
+              <figcaption class="mt-6 flex items-center gap-3">
+                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-secondary/20 text-primary"><svg class="h-6 w-6" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <span><span class="block font-semibold text-dark">Parent name</span><span class="text-sm text-dark/60">Canada</span></span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. CALL-TO-ACTION BANNER
+         ========================================================= -->
+    <section class="px-4 pb-16 sm:px-6 md:pb-24 lg:px-8" aria-label="Book a class">
+      <div class="reveal relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-dark shadow-lift">
+        <img src="images/cta-bg.jpg" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-40" width="1200" height="800" />
+        <div class="absolute inset-0 bg-gradient-to-r from-dark via-dark/85 to-primary/60" aria-hidden="true"></div>
+        <div class="relative flex flex-col items-center gap-8 px-6 py-14 text-center sm:px-12 md:py-16 lg:flex-row lg:justify-between lg:text-left">
+          <div class="max-w-2xl text-white">
+            <p class="font-arabic text-xl text-accent sm:text-2xl" lang="ar" dir="rtl">وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</p>
+            <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem]">Give Your Child the Gift of the Quran</h2>
+            <p class="mt-3 text-white/80">Message us today to find a course and a class time that suits your family.</p>
+          </div>
+          <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <a href="https://wa.me/923255399171" target="_blank" rel="noopener"
+               class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-8 py-4 font-semibold text-dark shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
+              <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg> Book on WhatsApp
+            </a>
+            <a href="#contact"
+               class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/70 px-8 py-3.5 font-semibold text-white transition hover:bg-white hover:text-dark">
+              Contact Us
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         9. CONTACT
+         ========================================================= -->
+    <section id="contact" class="bg-light py-16 md:py-24">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="reveal mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-accent sm:text-sm">Contact Us</p>
+          <h2 class="mt-2 text-[1.5rem] font-semibold leading-[1.3] sm:text-[1.75rem] lg:text-[1.875rem] text-dark">Get in Touch</h2>
+          <div class="mx-auto mt-4 flex items-center justify-center gap-2" aria-hidden="true"><span class="h-0.5 w-10 rounded bg-accent"></span><span class="h-2 w-2 rotate-45 bg-primary"></span><span class="h-0.5 w-10 rounded bg-accent"></span></div>
+          <p class="mt-3 text-dark/70">Have a question or ready to book a class? Reach out any time.</p>
+        </div>
+
+        <div class="mt-12 grid gap-8 lg:grid-cols-5 lg:gap-10">
+          <!-- Contact cards -->
+          <div class="grid content-start gap-4 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
+            <a href="https://wa.me/923255399171" target="_blank" rel="noopener"
+               class="reveal flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-whatsapp/15 text-[#128C7E]">
+                <svg class="h-6 w-6" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              </span>
+              <span>
+                <span class="block text-sm text-dark/60">WhatsApp / Phone</span>
+                <span class="block font-semibold text-dark">+92 325 5399171</span>
+              </span>
+            </a>
+
+            <a href="mailto:noorurrahman22@gmail.com"
+               class="reveal flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <svg class="h-6 w-6" aria-hidden="true"><use href="#i-mail"/></svg>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-sm text-dark/60">Email</span>
+                <span class="block break-all font-semibold text-dark">noorurrahman22@gmail.com</span>
+              </span>
+            </a>
+
+            <a href="https://www.facebook.com/NoorEMustafaQuranAcademy" target="_blank" rel="noopener"
+               class="reveal flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1877F2]/10 text-[#1877F2]">
+                <svg class="h-6 w-6" aria-hidden="true"><use href="#i-facebook"/></svg>
+              </span>
+              <span>
+                <span class="block text-sm text-dark/60">Facebook</span>
+                <span class="block font-semibold text-dark">Noor e Mustafa Quran Academy</span>
+              </span>
+            </a>
+
+            <div class="reveal flex items-center gap-4 rounded-2xl bg-primary p-6 text-white shadow-soft">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                <svg class="h-6 w-6" aria-hidden="true"><use href="#i-pin"/></svg>
+              </span>
+              <span>
+                <span class="block font-semibold">Islamabad, Pakistan</span>
+                <span class="mt-0.5 block text-sm text-white/85">Classes on Microsoft Teams, flexible timings in your time zone.</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Contact form (opens WhatsApp with the details pre-filled) -->
+          <form id="contact-form" class="reveal rounded-2xl bg-white p-6 shadow-soft sm:p-8 lg:col-span-3" novalidate>
+            <h3 class="text-xl font-semibold text-dark">Send Us a Message</h3>
+            <p class="mt-1 text-sm text-dark/60">Submitting this form opens WhatsApp with your details filled in.</p>
+
+            <div class="mt-6 grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="name" class="mb-1.5 block text-sm font-medium">Your Name <span class="text-red-600" aria-hidden="true">*</span></label>
+                <input id="name" name="name" type="text" required autocomplete="name"
+                       class="w-full rounded-xl border border-slate-200 bg-light px-4 py-3 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20" />
+              </div>
+
+              <div>
+                <label for="age" class="mb-1.5 block text-sm font-medium">Child's Age <span class="text-red-600" aria-hidden="true">*</span></label>
+                <input id="age" name="age" type="number" min="3" max="18" inputmode="numeric" required
+                       class="w-full rounded-xl border border-slate-200 bg-light px-4 py-3 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20" />
+              </div>
+
+              <div>
+                <label for="country" class="mb-1.5 block text-sm font-medium">Country <span class="text-red-600" aria-hidden="true">*</span></label>
+                <select id="country" name="country" required
+                        class="w-full rounded-xl border border-slate-200 bg-light px-4 py-3 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20">
+                  <option value="" disabled selected>Select country</option>
+                  <option>United Kingdom</option>
+                  <option>United States</option>
+                  <option>Canada</option>
+                  <option>Other</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="course" class="mb-1.5 block text-sm font-medium">Course <span class="text-red-600" aria-hidden="true">*</span></label>
+                <select id="course" name="course" required
+                        class="w-full rounded-xl border border-slate-200 bg-light px-4 py-3 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20">
+                  <option value="" disabled selected>Select a course</option>
+                  <option>Noorani Qaida</option>
+                  <option>Nazra Quran</option>
+                  <option>Tajweed Course</option>
+                  <option>Not sure yet</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="message" class="mb-1.5 block text-sm font-medium">Message</label>
+                <textarea id="message" name="message" rows="4" placeholder="Preferred class times, questions, etc."
+                          class="w-full resize-y rounded-xl border border-slate-200 bg-light px-4 py-3 outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"></textarea>
+              </div>
+            </div>
+
+            <p id="form-error" class="mt-4 hidden text-sm font-medium text-red-600" role="alert">Please fill in all required fields.</p>
+
+            <button type="submit"
+                    class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-8 py-3.5 font-semibold text-dark shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift sm:w-auto">
+              <svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+              Send via WhatsApp
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       10. FOOTER
+       ========================================================= -->
+  <footer class="relative overflow-hidden bg-gradient-to-r from-[#0F2A4A] via-[#132F55] to-[#1B4A86] text-white">
+    <!-- Brand-colour top line -->
+    <div class="h-1 bg-gradient-to-r from-accent via-secondary to-primary" aria-hidden="true"></div>
+    <svg class="pointer-events-none absolute inset-0 h-full w-full text-white opacity-[0.035]" aria-hidden="true">
+      <rect width="100%" height="100%" fill="url(#islamic-pattern)" />
+    </svg>
+
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
+      <!-- Brand -->
+      <div class="sm:col-span-2 lg:col-span-4">
+        <a href="#home" class="inline-flex rounded-2xl bg-white p-3 shadow-lift" aria-label="Noor e Mustafa Quran Academy, home">
+          <img src="logo.png" alt="Noor e Mustafa Quran Academy logo" class="h-24 w-auto" width="578" height="604" loading="lazy" />
+        </a>
+        <p class="mt-6 max-w-sm text-sm leading-7 text-white/70">
+          Live online Quran classes on Microsoft Teams for kids in the UK, USA and Canada. Noorani Qaida, Nazra Quran and Tajweed
+          with Hafiz Noor ur Rahman, from the comfort of your home.
+        </p>
+        <div class="mt-6 flex gap-3">
+          <a href="https://www.facebook.com/NoorEMustafaQuranAcademy" target="_blank" rel="noopener" aria-label="Noor e Mustafa Quran Academy on Facebook"
+             class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-accent hover:text-dark">
+            <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-facebook"/></svg>
+          </a>
+          <a href="https://wa.me/923255399171" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"
+             class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-accent hover:text-dark">
+            <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+          </a>
+          <a href="mailto:noorurrahman22@gmail.com" aria-label="Email us"
+             class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-accent hover:text-dark">
+            <svg class="h-[18px] w-[18px]" aria-hidden="true"><use href="#i-mail"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick links -->
+      <nav aria-label="Footer navigation" class="lg:col-span-2">
+        <h2 class="text-base font-semibold text-white">Quick Links</h2>
+        <span class="mt-3 block h-0.5 w-8 rounded-full bg-accent" aria-hidden="true"></span>
+        <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-white/70 sm:mt-6 sm:block sm:space-y-3.5">
+          <li><a href="#home" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Home</a></li>
+          <li><a href="#about" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>About Us</a></li>
+          <li><a href="#why-us" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Why Choose Us</a></li>
+          <li><a href="#how-it-works" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>How It Works</a></li>
+          <li><a href="#testimonials" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Reviews</a></li>
+          <li><a href="#contact" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Courses -->
+      <div class="lg:col-span-2">
+        <h2 class="text-base font-semibold text-white">Our Courses</h2>
+        <span class="mt-3 block h-0.5 w-8 rounded-full bg-accent" aria-hidden="true"></span>
+        <ul class="mt-5 space-y-1.5 text-sm text-white/70 sm:mt-6 sm:space-y-3.5">
+          <li><a href="#courses" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Noorani Qaida</a></li>
+          <li><a href="#courses" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Nazra Quran</a></li>
+          <li><a href="#courses" class="group inline-flex items-center gap-2 py-1 transition hover:text-accent sm:py-0"><svg class="h-3 w-3 text-accent/70 transition group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true"><use href="#i-chevron"/></svg>Tajweed Course</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="sm:col-span-2 lg:col-span-4">
+        <h2 class="text-base font-semibold text-white">Get in Touch</h2>
+        <span class="mt-3 block h-0.5 w-8 rounded-full bg-accent" aria-hidden="true"></span>
+        <ul class="mt-6 space-y-5 text-sm">
+          <li>
+            <a href="https://wa.me/923255399171" target="_blank" rel="noopener" class="group flex items-center gap-4">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-accent transition group-hover:bg-accent group-hover:text-dark"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+              <span><span class="block text-xs text-white/50">WhatsApp / Phone</span><span class="block font-medium text-white">+92 325 5399171</span></span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:noorurrahman22@gmail.com" class="group flex items-center gap-4">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-accent transition group-hover:bg-accent group-hover:text-dark"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-mail"/></svg></span>
+              <span class="min-w-0"><span class="block text-xs text-white/50">Email</span><span class="block break-all font-medium text-white">noorurrahman22@gmail.com</span></span>
+            </a>
+          </li>
+          <li class="flex items-center gap-4">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-accent"><svg class="h-5 w-5" aria-hidden="true"><use href="#i-pin"/></svg></span>
+            <span><span class="block text-xs text-white/50">Location</span><span class="block font-medium text-white">Islamabad, Pakistan · 100% online</span></span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="relative border-t border-white/10">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-sm text-white/60 sm:flex-row sm:px-6 sm:text-left lg:px-8">
+        <p>© <span id="year">2026</span> Noor e Mustafa Quran Academy. All rights reserved.</p>
+        <a href="#home" class="inline-flex items-center gap-2 transition hover:text-accent">
+          Back to top
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white/10"><svg class="h-4 w-4 -rotate-90" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       Floating WhatsApp button (all screen sizes)
+       ========================================================= -->
+  <a href="https://wa.me/923255399171" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"
+     class="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lift transition hover:scale-110 focus:outline-none focus:ring-4 focus:ring-whatsapp/40 sm:bottom-6 sm:right-6 sm:h-16 sm:w-16">
+    <svg class="h-8 w-8" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+  </a>
+
+  <!-- =========================================================
+       JAVASCRIPT
+       ========================================================= -->
+  <script>
+    // WhatsApp number used by the contact form (international format, digits only)
+    const WHATSAPP_NUMBER = '923255399171';
+
+    /* ---------- 1. Mobile menu toggle ---------- */
+    const menuBtn    = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen   = document.getElementById('icon-open');
+    const iconClose  = document.getElementById('icon-close');
+    const menuLinks  = mobileMenu.querySelectorAll('a');
+
+    function setMenu(open) {
+      mobileMenu.classList.toggle('is-open', open);
+      mobileMenu.setAttribute('aria-hidden', String(!open));
+      menuLinks.forEach((a) => (a.tabIndex = open ? 0 : -1)); // keep hidden links out of tab order
+      iconOpen.classList.toggle('hidden', open);
+      iconClose.classList.toggle('hidden', !open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    setMenu(false);
+
+    menuBtn.addEventListener('click', () => setMenu(!mobileMenu.classList.contains('is-open')));
+    menuLinks.forEach((link) => link.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    // Close the mobile menu if the screen is resized to desktop width
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+    /* ---------- 2. Navbar shadow + shrink when scrolling ---------- */
+    const navbar = document.getElementById('navbar');
+    function updateNavbar() {
+      const scrolled = window.scrollY > 40;
+      navbar.classList.toggle('is-scrolled', scrolled);
+      navbar.classList.toggle('shadow-soft', scrolled);
+    }
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
+
+    /* ---------- 3. Highlight the nav link of the section on screen ---------- */
+    const navLinks = document.querySelectorAll('[data-nav]');
+    const sections = [...navLinks].map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    if ('IntersectionObserver' in window) {
+      const spy = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          navLinks.forEach((a) => {
+            const active = a.getAttribute('href') === '#' + entry.target.id;
+            a.classList.toggle('is-active', active);
+            if (active) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+          });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      sections.forEach((s) => spy.observe(s));
+    }
+
+    /* ---------- 4. Fade-in on scroll (IntersectionObserver) ---------- */
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target); // animate only once
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    /* ---------- 5. Current year in the footer ---------- */
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* ---------- 6. Contact form -> WhatsApp ---------- */
+    const form      = document.getElementById('contact-form');
+    const formError = document.getElementById('form-error');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!form.checkValidity()) {
+        formError.classList.remove('hidden');
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+      formError.classList.add('hidden');
+
+      // Read the fields by id ("form.name" would return the form's own name, not the input)
+      const field   = (id) => document.getElementById(id).value.trim();
+      const name    = field('name');
+      const age     = field('age');
+      const country = field('country');
+      const course  = field('course');
+      const message = field('message');
+
+      let text =
+        'Assalamu Alaikum, I would like to enquire about Quran classes.\n\n' +
+        'Name: ' + name + '\n' +
+        "Child's Age: " + age + '\n' +
+        'Country: ' + country + '\n' +
+        'Course: ' + course;
+      if (message) text += '\nMessage: ' + message;
+
+      const url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+      window.open(url, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
